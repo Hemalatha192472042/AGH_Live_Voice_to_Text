@@ -2,838 +2,890 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AGH Live Voice-to-Text</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AGH Live Voice-to-Text</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+<style>
+* { box-sizing: border-box; }
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            font-family: Arial, sans-serif;
-            background: #eef2f9;
-            color: #202b40;
-            padding: 35px 15px;
-        }
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: #eef2f9;
+    color: #202b40;
+    padding: 35px 15px;
+}
 
-        .container {
-            max-width: 850px;
-            margin: auto;
-            background: white;
-            padding: 35px;
-            border-radius: 18px;
-            box-shadow: 0 8px 35px rgba(30, 50, 90, 0.09);
-        }
+.container {
+    max-width: 850px;
+    margin: auto;
+    background: white;
+    padding: 35px;
+    border-radius: 18px;
+    box-shadow: 0 8px 35px rgba(30,50,90,.09);
+}
 
-        header {
-            text-align: center;
-        }
+header { text-align: center; }
 
-        h1 {
-            color: #29477f;
-            margin-bottom: 8px;
-        }
+h1 { color: #29477f; margin-bottom: 8px; }
 
-        .subtitle {
-            color: #77839a;
-            margin-bottom: 28px;
-        }
+.subtitle { color: #77839a; margin-bottom: 28px; }
 
-        .status-card {
-            background: #f4f7fc;
-            border-radius: 12px;
-            padding: 18px;
-            text-align: center;
-            margin-bottom: 25px;
-        }
+.status-card {
+    background: #f4f7fc;
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+    margin-bottom: 25px;
+}
 
-        .status-indicator {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #8994a7;
-            margin-right: 8px;
-        }
+.status-indicator {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #8994a7;
+    margin-right: 8px;
+}
 
-        .status-indicator.active {
-            background: #16a36a;
-            animation: pulse 1.2s infinite;
-        }
+.status-indicator.active {
+    background: #16a36a;
+    animation: pulse 1.2s infinite;
+}
 
-        @keyframes pulse {
-            50% {
-                opacity: 0.35;
-            }
-        }
+@keyframes pulse {
+    50% { opacity: .35; }
+}
 
-        .settings {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 18px;
-            margin-bottom: 25px;
-        }
+.settings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 25px;
+}
 
-        .setting {
-            background: #fafbfe;
-            border: 1px solid #e5eaf2;
-            border-radius: 12px;
-            padding: 16px;
-        }
+.setting {
+    background: #fafbfe;
+    border: 1px solid #e5eaf2;
+    border-radius: 12px;
+    padding: 16px;
+}
 
-        label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 12px;
-            color: #34466a;
-        }
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 12px;
+    color: #34466a;
+}
 
-        select {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #d8deea;
-            border-radius: 8px;
-            background: white;
-        }
+select, textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #d8deea;
+    border-radius: 8px;
+    font-family: Arial, sans-serif;
+}
 
-        input[type="range"] {
-            width: 100%;
-            cursor: pointer;
-        }
+input[type="range"] { width: 100%; cursor: pointer; }
 
-        .sensitivity-info {
-            display: flex;
-            justify-content: space-between;
-            color: #7b8799;
-            font-size: 12px;
-        }
+.sensitivity-info {
+    display: flex;
+    justify-content: space-between;
+    color: #7b8799;
+    font-size: 12px;
+}
 
-        .wave-area {
-            background: #f5f7fc;
-            border-radius: 12px;
-            padding: 15px;
-            margin-bottom: 25px;
-        }
+.wave-area {
+    background: #f5f7fc;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 25px;
+}
 
-        canvas {
-            width: 100%;
-            height: 65px;
-            display: block;
-        }
+canvas {
+    width: 100%;
+    height: 65px;
+    display: block;
+}
 
-        .buttons {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 25px;
-        }
+.buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
 
-        button {
-            border: none;
-            border-radius: 9px;
-            padding: 13px 22px;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            color: white;
-            background: #3159a5;
-        }
+button {
+    border: none;
+    border-radius: 9px;
+    padding: 13px 22px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    color: white;
+    background: #3159a5;
+}
 
-        button:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
-        }
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
 
-        #stopBtn {
-            background: #d64b53;
-        }
+#stopBtn { background: #d64b53; }
+#copyBtn { background: #267c65; }
+#clearBtn { background: #727e91; }
 
-        #copyBtn {
-            background: #267c65;
-        }
+.transcript-box {
+    background: #fafbfe;
+    border: 1px solid #e1e6ef;
+    border-radius: 12px;
+    padding: 22px;
+    min-height: 210px;
+}
 
-        #clearBtn {
-            background: #727e91;
-        }
+.transcript-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
 
-        .transcript-box {
-            background: #fafbfe;
-            border: 1px solid #e1e6ef;
-            border-radius: 12px;
-            padding: 22px;
-            min-height: 210px;
-        }
+h3 { margin-top: 0; color: #29477f; }
 
-        .transcript-heading {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
+.draft-tag {
+    background: #e5edff;
+    color: #3159a5;
+    border-radius: 20px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: bold;
+}
 
-        h3 {
-            margin-top: 0;
-            color: #29477f;
-        }
+#transcript {
+    line-height: 1.8;
+    white-space: pre-wrap;
+    color: #344057;
+    min-height: 90px;
+}
 
-        .draft-tag {
-            background: #e5edff;
-            color: #3159a5;
-            border-radius: 20px;
-            padding: 6px 10px;
-            font-size: 11px;
-            font-weight: bold;
-        }
+.accuracy-box {
+    background: #fafbfe;
+    border: 1px solid #e1e6ef;
+    border-radius: 12px;
+    padding: 22px;
+    margin-top: 25px;
+}
 
-        #transcript {
-            line-height: 1.8;
-            white-space: pre-wrap;
-            color: #344057;
-            min-height: 90px;
-        }
+#referenceText {
+    min-height: 85px;
+    resize: vertical;
+    margin-bottom: 15px;
+}
 
-        .footer {
-            text-align: center;
-            color: #929bad;
-            font-size: 12px;
-            margin-top: 25px;
-        }
+#evaluateBtn { background: #3159a5; }
 
-        @media (max-width: 600px) {
-            .container {
-                padding: 22px;
-            }
+.results {
+    display: none;
+    margin-top: 20px;
+}
 
-            .settings {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.metric {
+    background: #f0f4fb;
+    padding: 17px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.metric strong {
+    display: block;
+    font-size: 25px;
+    color: #29477f;
+    margin-bottom: 6px;
+}
+
+.metric.main strong { color: #16845b; }
+
+.metric span {
+    font-size: 13px;
+    color: #69768b;
+}
+
+.note {
+    color: #77839a;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 15px;
+}
+
+.footer {
+    text-align: center;
+    color: #929bad;
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+@media (max-width: 600px) {
+    .container { padding: 22px; }
+    .settings { grid-template-columns: 1fr; }
+    .metric-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
 </head>
 
 <body>
 
 <div class="container">
 
-    <header>
-        <h1>AGH Live Voice-to-Text</h1>
-        <p class="subtitle">
-            Intelligent speech recognition powered by AI
-        </p>
-    </header>
+<header>
+    <h1>AGH Live Voice-to-Text</h1>
+    <p class="subtitle">Intelligent speech recognition powered by AI</p>
+</header>
 
-    <div class="status-card">
-        <span class="status-indicator" id="indicator"></span>
-        <span id="status">Ready to record</span>
+<div class="status-card">
+    <span class="status-indicator" id="indicator"></span>
+    <span id="status">Ready to record</span>
+</div>
+
+<div class="settings">
+
+    <div class="setting">
+        <label for="microphone">Select Microphone</label>
+        <select id="microphone">
+            <option value="">Default Microphone</option>
+        </select>
     </div>
 
-    <div class="settings">
+    <div class="setting">
+        <label for="sensitivity">
+            Speech Sensitivity:
+            <span id="sensitivityValue">50%</span>
+        </label>
 
-        <div class="setting">
-            <label for="microphone">Select Microphone</label>
-            <select id="microphone">
-                <option value="">Default Microphone</option>
-            </select>
+        <input type="range" id="sensitivity"
+               min="20" max="80" value="50" step="5">
+
+        <div class="sensitivity-info">
+            <span>Less sensitive</span>
+            <span>More sensitive</span>
         </div>
-
-        <div class="setting">
-            <label for="sensitivity">
-                Speech Sensitivity:
-                <span id="sensitivityValue">50%</span>
-            </label>
-
-            <input
-                type="range"
-                id="sensitivity"
-                min="20"
-                max="80"
-                value="50"
-                step="5"
-            >
-
-            <div class="sensitivity-info">
-                <span>Less sensitive</span>
-                <span>More sensitive</span>
-            </div>
-        </div>
-
-    </div>
-
-    <div class="wave-area">
-        <canvas id="waveform"></canvas>
-    </div>
-
-    <div class="buttons">
-
-        <button id="startBtn">
-            Start Recording
-        </button>
-
-        <button id="stopBtn" disabled>
-            Stop Recording
-        </button>
-
-        <button id="copyBtn">
-            Copy Text
-        </button>
-
-        <button id="clearBtn">
-            Clear
-        </button>
-
-    </div>
-
-    <div class="transcript-box">
-
-        <div class="transcript-heading">
-            <h3>Live Transcription</h3>
-            <span class="draft-tag" id="draftTag">
-                READY
-            </span>
-        </div>
-
-        <p id="transcript">
-            Your recognized speech will appear here.
-        </p>
-
-    </div>
-
-    <div class="footer">
-        AGH AI & ML Internship Project
     </div>
 
 </div>
 
+<div class="wave-area">
+    <canvas id="waveform"></canvas>
+</div>
+
+<div class="buttons">
+    <button id="startBtn">Start Recording</button>
+    <button id="stopBtn" disabled>Stop Recording</button>
+    <button id="copyBtn">Copy Text</button>
+    <button id="clearBtn">Clear</button>
+</div>
+
+<div class="transcript-box">
+    <div class="transcript-heading">
+        <h3>Live Transcription</h3>
+        <span class="draft-tag" id="draftTag">READY</span>
+    </div>
+
+    <p id="transcript">Your recognized speech will appear here.</p>
+</div>
+
+<!-- ACCURACY EVALUATION -->
+
+<div class="accuracy-box">
+
+    <h3>Speech Recognition Accuracy</h3>
+
+    <p class="note">
+        Enter the sentence you intended to speak.
+        After recording is complete, compare it with
+        the application's final transcription.
+    </p>
+
+    <label for="referenceText">Reference Sentence</label>
+
+    <textarea id="referenceText"
+        placeholder="Type the sentence you actually spoke..."></textarea>
+
+    <button id="evaluateBtn">Evaluate Accuracy</button>
+
+    <div class="results" id="results">
+
+        <div class="metric-grid">
+
+            <div class="metric main">
+                <strong id="accuracyResult">0%</strong>
+                <span>Word Accuracy</span>
+            </div>
+
+            <div class="metric">
+                <strong id="werResult">0%</strong>
+                <span>Word Error Rate</span>
+            </div>
+
+            <div class="metric">
+                <strong id="subResult">0</strong>
+                <span>Substitutions</span>
+            </div>
+
+            <div class="metric">
+                <strong id="delResult">0</strong>
+                <span>Deletions</span>
+            </div>
+
+            <div class="metric">
+                <strong id="insResult">0</strong>
+                <span>Insertions</span>
+            </div>
+
+            <div class="metric">
+                <strong id="wordCount">0</strong>
+                <span>Reference Words</span>
+            </div>
+
+        </div>
+
+        <p class="note">
+            Results are calculated by comparing the reference
+            sentence with the final recognized transcription.
+        </p>
+
+    </div>
+
+</div>
+
+<div class="footer">
+    AGH AI & ML Internship Project
+</div>
+
+</div>
 
 <script>
 
-    const startBtn = document.getElementById("startBtn");
-    const stopBtn = document.getElementById("stopBtn");
-    const copyBtn = document.getElementById("copyBtn");
-    const clearBtn = document.getElementById("clearBtn");
+const startBtn = document.getElementById("startBtn");
+const stopBtn = document.getElementById("stopBtn");
+const copyBtn = document.getElementById("copyBtn");
+const clearBtn = document.getElementById("clearBtn");
+const evaluateBtn = document.getElementById("evaluateBtn");
 
-    const statusText = document.getElementById("status");
-    const transcript = document.getElementById("transcript");
-    const microphone = document.getElementById("microphone");
+const statusText = document.getElementById("status");
+const transcript = document.getElementById("transcript");
+const microphone = document.getElementById("microphone");
 
-    const sensitivity = document.getElementById("sensitivity");
-    const sensitivityValue = document.getElementById("sensitivityValue");
+const sensitivity = document.getElementById("sensitivity");
+const sensitivityValue = document.getElementById("sensitivityValue");
 
-    const indicator = document.getElementById("indicator");
-    const draftTag = document.getElementById("draftTag");
+const indicator = document.getElementById("indicator");
+const draftTag = document.getElementById("draftTag");
 
-    const canvas = document.getElementById("waveform");
-    const ctx = canvas.getContext("2d");
+const referenceText = document.getElementById("referenceText");
+const results = document.getElementById("results");
 
-    let socket = null;
-    let recorder = null;
-    let stream = null;
+const canvas = document.getElementById("waveform");
+const ctx = canvas.getContext("2d");
 
-    let audioContext = null;
-    let analyser = null;
-    let animationId = null;
+let socket = null;
+let recorder = null;
+let stream = null;
+let audioContext = null;
+let analyser = null;
+let animationId = null;
 
-    let isRecording = false;
-    let isStopping = false;
+let isRecording = false;
+let isStopping = false;
+let finalTranscription = "";
 
+// MICROPHONE LIST
 
-    // --------------------------------
-    // MICROPHONE LIST
-    // --------------------------------
+async function loadMicrophones() {
+    try {
+        const permissionStream =
+            await navigator.mediaDevices.getUserMedia({audio: true});
 
-    async function loadMicrophones() {
+        const devices =
+            await navigator.mediaDevices.enumerateDevices();
 
-        try {
+        microphone.innerHTML = "";
 
-            const permissionStream =
-                await navigator.mediaDevices.getUserMedia({
-                    audio: true
-                });
-
-            const devices =
-                await navigator.mediaDevices.enumerateDevices();
-
-            microphone.innerHTML = "";
-
-            devices
-                .filter(device => device.kind === "audioinput")
-                .forEach((device, index) => {
-
-                    const option = document.createElement("option");
-
-                    option.value = device.deviceId;
-                    option.textContent =
-                        device.label || `Microphone ${index + 1}`;
-
-                    microphone.appendChild(option);
-
-                });
-
-            permissionStream.getTracks().forEach(track => {
-                track.stop();
+        devices
+            .filter(device => device.kind === "audioinput")
+            .forEach((device, index) => {
+                const option = document.createElement("option");
+                option.value = device.deviceId;
+                option.textContent =
+                    device.label || `Microphone ${index + 1}`;
+                microphone.appendChild(option);
             });
 
-        } catch (error) {
+        permissionStream.getTracks().forEach(track => track.stop());
 
-            statusText.textContent =
-                "Please allow microphone permission.";
+    } catch (error) {
+        statusText.textContent =
+            "Please allow microphone permission.";
+    }
+}
 
-        }
+// SENSITIVITY
 
+sensitivity.addEventListener("input", () => {
+    sensitivityValue.textContent = sensitivity.value + "%";
+
+    if (socket && socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify({
+            type: "settings",
+            sensitivity: Number(sensitivity.value) / 100
+        }));
+    }
+});
+
+// WAVEFORM
+
+function drawWaveform() {
+    animationId = requestAnimationFrame(drawWaveform);
+
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const pixelRatio = window.devicePixelRatio || 1;
+
+    if (
+        canvas.width !== Math.floor(width * pixelRatio) ||
+        canvas.height !== Math.floor(height * pixelRatio)
+    ) {
+        canvas.width = Math.floor(width * pixelRatio);
+        canvas.height = Math.floor(height * pixelRatio);
     }
 
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
 
-    // --------------------------------
-    // SENSITIVITY SETTING
-    // --------------------------------
+    if (!analyser) return;
 
-    sensitivity.addEventListener("input", () => {
+    const data = new Uint8Array(analyser.fftSize);
+    analyser.getByteTimeDomainData(data);
 
-        sensitivityValue.textContent =
-            sensitivity.value + "%";
+    ctx.beginPath();
 
-        if (socket && socket.readyState === WebSocket.OPEN) {
+    const sliceWidth = width / data.length;
+    let x = 0;
+
+    for (let i = 0; i < data.length; i++) {
+        const value = data[i] / 128;
+        const y = value * height / 2;
+
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+
+        x += sliceWidth;
+    }
+
+    ctx.strokeStyle = "#3159a5";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+}
+
+async function stopWaveform() {
+    if (animationId) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+    }
+
+    if (audioContext) {
+        await audioContext.close();
+        audioContext = null;
+    }
+
+    analyser = null;
+}
+
+// START RECORDING
+
+async function startRecording() {
+    try {
+        finalTranscription = "";
+        results.style.display = "none";
+
+        transcript.textContent = "Listening...";
+        draftTag.textContent = "LISTENING";
+        isStopping = false;
+
+        const audioOptions = {
+            audio: microphone.value
+                ? {deviceId: {exact: microphone.value}}
+                : true
+        };
+
+        stream =
+            await navigator.mediaDevices.getUserMedia(audioOptions);
+
+        audioContext = new AudioContext();
+
+        const source =
+            audioContext.createMediaStreamSource(stream);
+
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 2048;
+        source.connect(analyser);
+
+        drawWaveform();
+
+        const protocol =
+            window.location.protocol === "https:" ? "wss" : "ws";
+
+        socket = new WebSocket(
+            `${protocol}://${window.location.hostname}:8000/ws`
+        );
+
+        socket.onopen = () => {
 
             socket.send(JSON.stringify({
                 type: "settings",
                 sensitivity: Number(sensitivity.value) / 100
             }));
 
-        }
+            const options = {};
 
-    });
-
-
-    // --------------------------------
-    // WAVEFORM
-    // --------------------------------
-
-    function drawWaveform() {
-
-        animationId = requestAnimationFrame(drawWaveform);
-
-        const width = canvas.clientWidth;
-        const height = canvas.clientHeight;
-
-        const pixelRatio = window.devicePixelRatio || 1;
-
-        if (
-            canvas.width !== Math.floor(width * pixelRatio) ||
-            canvas.height !== Math.floor(height * pixelRatio)
-        ) {
-            canvas.width = Math.floor(width * pixelRatio);
-            canvas.height = Math.floor(height * pixelRatio);
-        }
-
-        ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-        ctx.clearRect(0, 0, width, height);
-
-        if (!analyser) {
-            return;
-        }
-
-        const data = new Uint8Array(analyser.fftSize);
-        analyser.getByteTimeDomainData(data);
-
-        ctx.beginPath();
-
-        const sliceWidth = width / data.length;
-
-        let x = 0;
-
-        for (let i = 0; i < data.length; i++) {
-
-            const value = data[i] / 128;
-            const y = value * height / 2;
-
-            if (i === 0) {
-                ctx.moveTo(x, y);
-            } else {
-                ctx.lineTo(x, y);
+            if (MediaRecorder.isTypeSupported(
+                "audio/webm;codecs=opus"
+            )) {
+                options.mimeType = "audio/webm;codecs=opus";
             }
 
-            x += sliceWidth;
+            recorder = new MediaRecorder(stream, options);
 
-        }
+            recorder.ondataavailable = async event => {
+                if (
+                    event.data.size > 0 &&
+                    socket.readyState === WebSocket.OPEN
+                ) {
+                    const buffer = await event.data.arrayBuffer();
 
-        ctx.strokeStyle = "#3159a5";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-    }
-
-
-    // --------------------------------
-    // STOP WAVEFORM
-    // --------------------------------
-
-    async function stopWaveform() {
-
-        if (animationId) {
-            cancelAnimationFrame(animationId);
-            animationId = null;
-        }
-
-        if (audioContext) {
-            await audioContext.close();
-            audioContext = null;
-        }
-
-        analyser = null;
-    }
-
-
-    // --------------------------------
-    // START RECORDING
-    // --------------------------------
-
-    async function startRecording() {
-
-        try {
-
-            transcript.textContent = "Listening...";
-            draftTag.textContent = "LISTENING";
-
-            isStopping = false;
-
-            const audioOptions = {
-                audio: microphone.value
-                    ? {
-                        deviceId: {
-                            exact: microphone.value
-                        }
+                    if (socket.readyState === WebSocket.OPEN) {
+                        socket.send(buffer);
                     }
-                    : true
+                }
             };
 
-            stream =
-                await navigator.mediaDevices.getUserMedia(audioOptions);
+            recorder.start(1000);
 
-            audioContext = new AudioContext();
+            isRecording = true;
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            microphone.disabled = true;
+            sensitivity.disabled = true;
 
-            const source =
-                audioContext.createMediaStreamSource(stream);
+            indicator.classList.add("active");
+            statusText.textContent = "Recording... Speak now!";
+        };
 
-            analyser = audioContext.createAnalyser();
-            analyser.fftSize = 2048;
+        // RECEIVE SERVER RESPONSES
 
-            source.connect(analyser);
+        socket.onmessage = event => {
+            const data = JSON.parse(event.data);
 
-            drawWaveform();
-
-            const protocol =
-                window.location.protocol === "https:" ? "wss" : "ws";
-
-            socket = new WebSocket(
-                `${protocol}://${window.location.hostname}:8000/ws`
-            );
-
-            socket.onopen = () => {
-
-                socket.send(JSON.stringify({
-                    type: "settings",
-                    sensitivity: Number(sensitivity.value) / 100
-                }));
-
-                const options = {};
-
-                if (MediaRecorder.isTypeSupported(
-                    "audio/webm;codecs=opus"
-                )) {
-                    options.mimeType = "audio/webm;codecs=opus";
-                }
-
-                recorder = new MediaRecorder(stream, options);
-
-                recorder.ondataavailable = async event => {
-
-                    if (
-                        event.data.size > 0 &&
-                        socket.readyState === WebSocket.OPEN
-                    ) {
-
-                        const buffer = await event.data.arrayBuffer();
-
-                        if (socket.readyState === WebSocket.OPEN) {
-                            socket.send(buffer);
-                        }
-
-                    }
-
-                };
-
-                recorder.start(1000);
-
-                isRecording = true;
-
-                startBtn.disabled = true;
-                stopBtn.disabled = false;
-
-                microphone.disabled = true;
-                sensitivity.disabled = true;
-
-                indicator.classList.add("active");
-
-                statusText.textContent =
-                    "Recording... Speak now!";
-
-            };
-
-
-            // --------------------------------
-            // RECEIVE SERVER RESPONSES
-            // --------------------------------
-
-            socket.onmessage = event => {
-
-                const data = JSON.parse(event.data);
-
-                if (data.type === "connected") {
-                    console.log(data.message);
-                }
-
-                else if (data.type === "draft") {
-
-                    if (data.transcription) {
-
-                        transcript.textContent =
-                            data.transcription;
-
-                        draftTag.textContent = "LIVE DRAFT";
-
-                        statusText.textContent =
-                            "Speech detected - updating transcription";
-
-                    } else {
-
-                        statusText.textContent =
-                            "Listening...";
-
-                    }
-
-                }
-
-                else if (data.type === "final") {
-
-                    transcript.textContent =
-                        data.transcription || "No speech detected.";
-
-                    draftTag.textContent = "COMPLETED";
-
-                    statusText.textContent =
-                        "Final transcription completed.";
-
-                    finishRecording();
-
-                }
-
-                else if (data.type === "draft_error") {
-
-                    console.warn(
-                        "Draft transcription issue:",
-                        data.message
-                    );
-
-                    statusText.textContent =
-                        "Listening...";
-
-                }
-
-                else if (data.type === "error") {
-
-                    statusText.textContent =
-                        data.message;
-
-                    finishRecording();
-
-                }
-
-            };
-
-
-            socket.onerror = () => {
-
-                statusText.textContent =
-                    "WebSocket connection error.";
-
-            };
-
-
-            socket.onclose = () => {
-
-                if (isRecording || isStopping) {
-                    finishRecording();
-                }
-
-            };
-
-        } catch (error) {
-
-            statusText.textContent =
-                "Error: " + error.message;
-
-            await finishRecording();
-
-        }
-
-    }
-
-
-    // --------------------------------
-    // STOP RECORDING
-    // --------------------------------
-
-    function stopRecording() {
-
-        if (!recorder || recorder.state === "inactive") {
-            return;
-        }
-
-        isStopping = true;
-        stopBtn.disabled = true;
-
-        statusText.textContent =
-            "Processing final transcription...";
-
-        recorder.onstop = async () => {
-
-            if (stream) {
-
-                stream.getTracks().forEach(track => {
-                    track.stop();
-                });
-
-                stream = null;
-
+            if (data.type === "connected") {
+                console.log(data.message);
             }
 
-            await stopWaveform();
+            else if (data.type === "draft") {
+                if (data.transcription) {
+                    transcript.textContent = data.transcription;
+                    draftTag.textContent = "LIVE DRAFT";
+                    statusText.textContent =
+                        "Speech detected - updating transcription";
+                } else {
+                    statusText.textContent = "Listening...";
+                }
+            }
 
-            if (socket && socket.readyState === WebSocket.OPEN) {
-                socket.send("STOP");
-            } else {
+            else if (data.type === "final") {
+                finalTranscription = data.transcription || "";
+
+                transcript.textContent =
+                    finalTranscription || "No speech detected.";
+
+                draftTag.textContent = "COMPLETED";
                 statusText.textContent =
-                    "Connection closed before final transcription.";
+                    "Final transcription completed.";
+
                 finishRecording();
             }
 
+            else if (data.type === "draft_error") {
+                console.warn("Draft issue:", data.message);
+                statusText.textContent = "Listening...";
+            }
+
+            else if (data.type === "error") {
+                statusText.textContent = data.message;
+                finishRecording();
+            }
         };
 
-        recorder.stop();
+        socket.onerror = () => {
+            statusText.textContent = "WebSocket connection error.";
+        };
 
+        socket.onclose = () => {
+            if (isRecording || isStopping) {
+                finishRecording();
+            }
+        };
+
+    } catch (error) {
+        statusText.textContent = "Error: " + error.message;
+        await finishRecording();
     }
+}
 
+// STOP RECORDING
 
-    // --------------------------------
-    // FINISH RECORDING
-    // --------------------------------
+function stopRecording() {
+    if (!recorder || recorder.state === "inactive") return;
 
-    async function finishRecording() {
+    isStopping = true;
+    stopBtn.disabled = true;
 
-        isRecording = false;
-        isStopping = false;
+    statusText.textContent = "Processing final transcription...";
 
-        startBtn.disabled = false;
-        stopBtn.disabled = true;
-
-        microphone.disabled = false;
-        sensitivity.disabled = false;
-
-        indicator.classList.remove("active");
+    recorder.onstop = async () => {
 
         if (stream) {
-
-            stream.getTracks().forEach(track => {
-                track.stop();
-            });
-
+            stream.getTracks().forEach(track => track.stop());
             stream = null;
-
         }
 
         await stopWaveform();
 
+        if (socket && socket.readyState === WebSocket.OPEN) {
+            socket.send("STOP");
+        } else {
+            statusText.textContent =
+                "Connection closed before final transcription.";
+            finishRecording();
+        }
+    };
+
+    recorder.stop();
+}
+
+// FINISH RECORDING
+
+async function finishRecording() {
+    isRecording = false;
+    isStopping = false;
+
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+
+    microphone.disabled = false;
+    sensitivity.disabled = false;
+
+    indicator.classList.remove("active");
+
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
     }
 
+    await stopWaveform();
+}
 
-    // --------------------------------
-    // COPY TRANSCRIPTION
-    // --------------------------------
+// WORD ERROR RATE CALCULATION
 
-    copyBtn.addEventListener("click", async () => {
+function normalizeWords(text) {
+    return text
+        .toLowerCase()
+        .replace(/[^\w\s']/g, "")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+}
 
-        try {
+function calculateErrors(reference, hypothesis) {
 
-            await navigator.clipboard.writeText(
-                transcript.textContent
+    const ref = normalizeWords(reference);
+    const hyp = normalizeWords(hypothesis);
+
+    const rows = ref.length + 1;
+    const cols = hyp.length + 1;
+
+    const dp = Array.from(
+        {length: rows},
+        () => Array(cols).fill(null)
+    );
+
+    dp[0][0] = {cost: 0, sub: 0, del: 0, ins: 0};
+
+    for (let i = 1; i < rows; i++) {
+        dp[i][0] = {
+            cost: i, sub: 0, del: i, ins: 0
+        };
+    }
+
+    for (let j = 1; j < cols; j++) {
+        dp[0][j] = {
+            cost: j, sub: 0, del: 0, ins: j
+        };
+    }
+
+    for (let i = 1; i < rows; i++) {
+        for (let j = 1; j < cols; j++) {
+
+            if (ref[i - 1] === hyp[j - 1]) {
+                dp[i][j] = dp[i - 1][j - 1];
+                continue;
+            }
+
+            const previous = dp[i - 1][j - 1];
+            const above = dp[i - 1][j];
+            const left = dp[i][j - 1];
+
+            const choices = [
+                {
+                    cost: previous.cost + 1,
+                    sub: previous.sub + 1,
+                    del: previous.del,
+                    ins: previous.ins
+                },
+                {
+                    cost: above.cost + 1,
+                    sub: above.sub,
+                    del: above.del + 1,
+                    ins: above.ins
+                },
+                {
+                    cost: left.cost + 1,
+                    sub: left.sub,
+                    del: left.del,
+                    ins: left.ins + 1
+                }
+            ];
+
+            dp[i][j] = choices.reduce(
+                (best, item) =>
+                    item.cost < best.cost ? item : best
             );
-
-            statusText.textContent =
-                "Text copied successfully!";
-
-        } catch (error) {
-
-            statusText.textContent =
-                "Could not copy text.";
-
         }
+    }
 
-    });
+    return {
+        ...dp[rows - 1][cols - 1],
+        wordCount: ref.length
+    };
+}
 
+// EVALUATE ACCURACY
 
-    // --------------------------------
-    // CLEAR TRANSCRIPTION
-    // --------------------------------
+evaluateBtn.addEventListener("click", () => {
 
-    clearBtn.addEventListener("click", () => {
+    const reference = referenceText.value.trim();
 
-        if (isRecording || isStopping) {
+    if (!reference) {
+        alert("Please enter the sentence you actually spoke.");
+        return;
+    }
 
-            statusText.textContent =
-                "Stop recording before clearing.";
+    if (isRecording || isStopping) {
+        alert("Please stop recording and wait for the final transcription.");
+        return;
+    }
 
-            return;
+    if (!finalTranscription.trim()) {
+        alert("Please record a sentence before evaluating accuracy.");
+        return;
+    }
 
-        }
+    const result =
+        calculateErrors(reference, finalTranscription);
 
-        transcript.textContent = "";
-        draftTag.textContent = "READY";
+    if (result.wordCount === 0) {
+        alert("Please enter a valid reference sentence.");
+        return;
+    }
 
+    const wer = result.cost / result.wordCount * 100;
+    const accuracy = Math.max(0, 100 - wer);
+
+    document.getElementById("accuracyResult").textContent =
+        accuracy.toFixed(2) + "%";
+
+    document.getElementById("werResult").textContent =
+        wer.toFixed(2) + "%";
+
+    document.getElementById("subResult").textContent =
+        result.sub;
+
+    document.getElementById("delResult").textContent =
+        result.del;
+
+    document.getElementById("insResult").textContent =
+        result.ins;
+
+    document.getElementById("wordCount").textContent =
+        result.wordCount;
+
+    results.style.display = "block";
+
+    statusText.textContent = "Accuracy evaluation completed.";
+});
+
+// COPY TRANSCRIPTION
+
+copyBtn.addEventListener("click", async () => {
+    try {
+        await navigator.clipboard.writeText(
+            transcript.textContent
+        );
+
+        statusText.textContent = "Text copied successfully!";
+
+    } catch (error) {
+        statusText.textContent = "Could not copy text.";
+    }
+});
+
+// CLEAR TRANSCRIPTION AND RESULTS
+
+clearBtn.addEventListener("click", () => {
+
+    if (isRecording || isStopping) {
         statusText.textContent =
-            "Transcript cleared.";
+            "Stop recording before clearing.";
+        return;
+    }
 
-    });
+    transcript.textContent = "";
+    referenceText.value = "";
+    finalTranscription = "";
 
+    draftTag.textContent = "READY";
+    results.style.display = "none";
 
-    // --------------------------------
-    // BUTTON EVENTS
-    // --------------------------------
+    statusText.textContent = "Transcript and evaluation cleared.";
+});
 
-    startBtn.addEventListener(
-        "click",
-        startRecording
-    );
+// BUTTON EVENTS
 
-    stopBtn.addEventListener(
-        "click",
-        stopRecording
-    );
+startBtn.addEventListener("click", startRecording);
+stopBtn.addEventListener("click", stopRecording);
 
+// INITIALIZE
 
-    // --------------------------------
-    // INITIALIZE
-    // --------------------------------
-
-    sensitivityValue.textContent =
-        sensitivity.value + "%";
-
-    loadMicrophones();
+sensitivityValue.textContent = sensitivity.value + "%";
+loadMicrophones();
 
 </script>
 
